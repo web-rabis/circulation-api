@@ -16,11 +16,12 @@ require (
 	github.com/web-rabis/ebook-client v0.0.0-20261005162428-0c723e959a15
 	github.com/web-rabis/httperrors v0.0.0-20230828182436-93be23854738
 	github.com/web-rabis/order-client v0.0.0-20261110030522-d1afc108886c
-	github.com/web-rabis/reader-client v0.0.0-20261012060719-4a4571017c13
+	github.com/web-rabis/reader-client v0.1.0-beta2
 	github.com/web-rabis/searcher-proxy v0.0.0-20260531173822-4d20674ca383
 	github.com/web-rabis/servers v0.0.0-20230808095603-66994ba613c7
 	github.com/web-rabis/sso-client v0.0.0-20260902072025-6f0894046888
 	golang.org/x/sync v0.23.0
+	google.golang.org/grpc v1.84.0
 )
 
 require (
@@ -54,7 +55,6 @@ require (
 	golang.org/x/text v0.42.0 // indirect
 	golang.org/x/tools v0.49.0 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261005182115-fad411399dd8 // indirect
-	google.golang.org/grpc v1.84.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 	gopkg.in/yaml.v2 v2.4.0 // indirect
 	gorm.io/gorm v1.25.4 // indirect

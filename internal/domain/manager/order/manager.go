@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strconv"
 
 	"github.com/web-rabis/circulation-api/internal/domain/model"
 	ebookClient "github.com/web-rabis/ebook-client/client"
@@ -11,9 +12,11 @@ import (
 	ebookModel "github.com/web-rabis/ebook-client/model/ebook"
 	orderClient "github.com/web-rabis/order-client/client"
 	orderModel "github.com/web-rabis/order-client/model"
+	readerCli "github.com/web-rabis/reader-client"
 	readerClient "github.com/web-rabis/reader-client/client"
 	readerModel "github.com/web-rabis/reader-client/model"
 	ssoClient "github.com/web-rabis/sso-client/client"
+	"google.golang.org/grpc/metadata"
 )
 
 type IManager interface {
@@ -65,7 +68,8 @@ func (m *Manager) List(ctx context.Context, filters *orderModel.OrderFilters, pa
 	for i, order := range orders {
 		var reader *readerModel.Reader
 		if order.ReaderTicketNumber != 0 {
-			reader, err = m.readerCl.ReaderByTicketNumber(ctx, order.ReaderTicketNumber)
+			// to do временно
+			reader, err = m.readerCl.ReaderByTicketNumber(readerCli.WithTenant(ctx, 1, 1, 0), order.ReaderTicketNumber)
 			if err != nil {
 				reader = &readerModel.Reader{TicketNumber: order.ReaderTicketNumber}
 			}
@@ -265,4 +269,11 @@ func (m *Manager) getUserById(ctx context.Context, id int64) (*orderModel.User, 
 		}
 	}
 	return u, nil
+}
+func WithTenant(ctx context.Context, libraryId, branchId, departmentId int64) context.Context {
+	return metadata.AppendToOutgoingContext(ctx,
+		"library_id", strconv.FormatInt(libraryId, 10),
+		"branch_id", strconv.FormatInt(branchId, 10),
+		"department_id", strconv.FormatInt(departmentId, 10),
+	)
 }

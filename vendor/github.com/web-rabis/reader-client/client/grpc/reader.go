@@ -32,6 +32,24 @@ func (s *ReaderService) ReaderByTicketNumber(ctx context.Context, ticketNumber i
 		return nil, err
 	}
 }
+func (s *ReaderService) ReaderByGlobalTicketNumber(ctx context.Context, globalTicketNumber int64) (*model.Reader, error) {
+	response, err := s.client.ReaderByGlobalTicketNumber(ctx, &protobuf.ByGlobalTicketNumberRequest{GlobalTicketNumber: globalTicketNumber})
+	switch status.Code(err) {
+	case codes.OK:
+		return model.ReaderFromProto(response), nil
+	default:
+		return nil, err
+	}
+}
+func (s *ReaderService) ReaderByBarcode(ctx context.Context, barcode string) (*model.Reader, error) {
+	response, err := s.client.ReaderByBarcode(ctx, &protobuf.ByBarcodeRequest{Barcode: barcode})
+	switch status.Code(err) {
+	case codes.OK:
+		return model.ReaderFromProto(response), nil
+	default:
+		return nil, err
+	}
+}
 func (s *ReaderService) ReaderList(ctx context.Context, filters *model.ReaderFilter, paging *model.Paging) (int64, []*model.Reader, error) {
 	request := &protobuf.ReaderListRequest{
 		Filters: filters.ToProto(),
@@ -55,10 +73,10 @@ func (s *ReaderService) ReaderRegistration(ctx context.Context, readerRegistrati
 		return 0, "", err
 	}
 }
-func (s *ReaderService) ReaderCreate(ctx context.Context, reader *model.Reader, photo []byte) (int64, error) {
+func (s *ReaderService) ReaderCreate(ctx context.Context, reader *model.Reader, userId int64) (int64, error) {
 	request := &protobuf.ReaderCreateRequest{
 		Reader: reader.ToProto(),
-		Photo:  photo,
+		UserId: userId,
 	}
 	response, err := s.client.ReaderCreate(ctx, request)
 	switch status.Code(err) {
@@ -68,10 +86,10 @@ func (s *ReaderService) ReaderCreate(ctx context.Context, reader *model.Reader, 
 		return 0, err
 	}
 }
-func (s *ReaderService) ReaderUpdate(ctx context.Context, reader *model.Reader, photo []byte) error {
+func (s *ReaderService) ReaderUpdate(ctx context.Context, reader *model.Reader, userId int64) error {
 	request := &protobuf.ReaderUpdateRequest{
 		Reader: reader.ToProto(),
-		Photo:  photo,
+		UserId: userId,
 	}
 	_, err := s.client.ReaderUpdate(ctx, request)
 	switch status.Code(err) {
@@ -81,9 +99,10 @@ func (s *ReaderService) ReaderUpdate(ctx context.Context, reader *model.Reader, 
 		return err
 	}
 }
-func (s *ReaderService) ReaderDelete(ctx context.Context, ticketNumber int64) error {
+func (s *ReaderService) ReaderDelete(ctx context.Context, ticketNumber, userId int64) error {
 	request := &protobuf.ReaderDeleteRequest{
 		TicketNumber: ticketNumber,
+		UserId:       userId,
 	}
 	_, err := s.client.ReaderDelete(ctx, request)
 	switch status.Code(err) {
@@ -93,21 +112,23 @@ func (s *ReaderService) ReaderDelete(ctx context.Context, ticketNumber int64) er
 		return err
 	}
 }
-func (s *ReaderService) ReaderApprove(ctx context.Context, ticketNumber int64) error {
+func (s *ReaderService) ReaderApprove(ctx context.Context, ticketNumber, userId int64) (*model.ReaderApproveResult, error) {
 	request := &protobuf.ReaderApproveRequest{
 		TicketNumber: ticketNumber,
+		UserId:       userId,
 	}
-	_, err := s.client.ReaderApprove(ctx, request)
+	response, err := s.client.ReaderApprove(ctx, request)
 	switch status.Code(err) {
 	case codes.OK:
-		return nil
+		return model.ReaderApproveResultFromProto(response), nil
 	default:
-		return err
+		return nil, err
 	}
 }
-func (s *ReaderService) ReaderReject(ctx context.Context, ticketNumber int64) error {
+func (s *ReaderService) ReaderReject(ctx context.Context, ticketNumber, userId int64) error {
 	request := &protobuf.ReaderRejectRequest{
 		TicketNumber: ticketNumber,
+		UserId:       userId,
 	}
 	_, err := s.client.ReaderReject(ctx, request)
 	switch status.Code(err) {
@@ -117,25 +138,15 @@ func (s *ReaderService) ReaderReject(ctx context.Context, ticketNumber int64) er
 		return err
 	}
 }
-func (s *ReaderService) ReaderPhotoByTicketNumber(ctx context.Context, ticketNumber int64) ([]byte, error) {
-	request := &protobuf.ByTicketNumberRequest{
+func (s *ReaderService) ReaderRenewalRegistration(ctx context.Context, ticketNumber int64, years, months, days int, userId int64) error {
+	request := &protobuf.ReaderRenewalRegistrationRequest{
 		TicketNumber: ticketNumber,
+		Years:        int32(years),
+		Months:       int32(months),
+		Days:         int32(days),
+		UserId:       userId,
 	}
-	response, err := s.client.ReaderPhotoByTicketNumber(ctx, request)
-	switch status.Code(err) {
-	case codes.OK:
-		return response.Photo, nil
-	default:
-		return nil, err
-	}
-}
-func (s *ReaderService) ReaderUploadPhoto(ctx context.Context, ticketNumber int64, photo []byte, user *model.User) error {
-	request := &protobuf.ReaderUploadPhotoRequest{
-		TicketNumber: ticketNumber,
-		Photo:        photo,
-		User:         user.ToProto(),
-	}
-	_, err := s.client.ReaderUploadPhoto(ctx, request)
+	_, err := s.client.ReaderRenewalRegistration(ctx, request)
 	switch status.Code(err) {
 	case codes.OK:
 		return nil
