@@ -1,9 +1,9 @@
 version: '3'
 
 services:
-  nlrk-circulation-api:
-    container_name: nlrk-circulation-api
-    image: shaisarov/nlrk-circulation-api
+  nlrk-circulation-api-v2:
+    container_name: nlrk-circulation-api-v2
+    image: shaisarov/nlrk-circulation-api-v2
     restart: unless-stopped
     build:
       context: .
